@@ -5388,8 +5388,8 @@ function gpHa(t) {
   if (min < 60) return "há " + min + " min";
   return "há " + Math.floor(min / 60) + " h";
 }
-const gpLinkBom = (u) => (/^https:\/\/([a-z0-9-]+\.)*(meli\.la|boaoferta\.me|mercadolivre\.com(\.br)?|amzn\.to|amazon\.com\.br|shopee\.com\.br|magazineluiza\.com\.br|magazinevoce\.com\.br|maga\.lu)\/\S+$/i.test(u || "") ? u : "");
-const gpOnde = (loja) => ({ Amazon: "na Amazon", Shopee: "na Shopee", Magalu: "na Magalu" })[loja] || "no Mercado Livre";
+const gpLinkBom = (u) => (/^https:\/\/([a-z0-9-]+\.)*(meli\.la|boaoferta\.me|mercadoli[vb]re\.com(\.br)?|amzn\.to|amazon\.com\.br|link\.amazon|amzlink\.to|a\.co|shopee\.com\.br|shp\.ee|shope\.ee|magazineluiza\.com\.br|magazinevoce\.com\.br|maga\.lu|aliexpress\.com)\/\S+$/i.test(u || "") ? u : "");
+const gpOnde = (loja) => ({ Amazon: "na Amazon", Shopee: "na Shopee", Magalu: "na Magalu", AliExpress: "no AliExpress" })[loja] || "no Mercado Livre";
 const gpLoja = (l) => (l.loja && l.loja !== "Mercado Livre" ? l.loja : "");
 function gpNomes(grupos) {
   const g = [...grupos];
