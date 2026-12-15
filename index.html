@@ -357,6 +357,82 @@
     color:var(--text);padding:11px 12px;font-size:14px;font-family:inherit;color-scheme:dark}
   .cv-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
   .cv-links .mini-link{min-height:32px}
+
+  #segTela button{padding-left:4px;padding-right:4px;white-space:nowrap}
+  @media(max-width:370px){#segTela button{font-size:12.5px}}
+  .gp-topo{display:flex;align-items:center;gap:14px;margin:0 2px 14px}
+  .gp-abas{flex:1;display:flex;gap:24px;border-bottom:1px solid var(--border)}
+  .gp-abas button{min-height:44px;padding:0;margin-bottom:-1px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
+    font-size:14.5px;font-weight:600;font-family:inherit;white-space:nowrap;cursor:pointer}
+  .gp-abas button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent-hi)}
+  .gp-abas button:focus-visible{outline:2px solid var(--accent-hi);outline-offset:-2px;border-radius:6px}
+  .gp-abas span{margin-left:6px;color:#ffd34d}
+  .gp-lista{margin-top:10px}
+  .gp-cup{display:flex;align-items:center;gap:12px;border-top:1px solid var(--border)}
+  .gp-cup:first-child{border-top:0}
+  .gp-cup-ver{flex:1;min-width:0;min-height:44px;text-align:left;background:none;border:0;padding:11px 0;color:var(--text);
+    font-family:inherit;cursor:pointer}
+  .gp-cod{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Roboto Mono',monospace;font-size:16.5px;font-weight:700;
+    letter-spacing:.02em;color:#ffd34d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gp-meta{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:3px}
+  .gp-meta.forte{color:var(--text)}
+  .gp-cup.acabou .gp-cod,.gp-cp.acabou{color:var(--muted);text-decoration:line-through}
+  .gp-bt{flex-shrink:0;min-height:44px;min-width:92px;padding:0 14px;border-radius:11px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text);font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.2}
+  .gp-bt:hover{border-color:var(--accent)}
+  .gp-bt.forte{background:var(--accent);border-color:var(--accent);color:#fff}
+  .gp-bt.forte:hover{background:var(--accent-hi)}
+  .gp-mais{margin-top:6px;min-height:44px;width:100%;background:none;border:0;border-top:1px solid var(--border);
+    color:var(--accent-hi);font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer}
+  .gp-filtro{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13.5px;color:var(--text)}
+  .gp-filtro span{flex:1;min-width:0}
+  .gp-filtro b{color:#ffd34d}
+  .gp-of{border-top:1px solid var(--border)}
+  .gp-of:first-child,.gp-visto + .gp-of{border-top:0}
+  .gp-linha{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:3px;width:100%;min-height:60px;
+    text-align:left;background:none;border:0;padding:13px 0;color:var(--text);font-family:inherit;cursor:pointer}
+  .gp-nome{font-size:14.5px;font-weight:600;line-height:1.32;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow-wrap:anywhere}
+  .gp-preco{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16.5px;line-height:1.2;text-align:right;white-space:nowrap}
+  .gp-linha .gp-meta{margin:0}
+  .gp-cp{font-size:12px;font-weight:700;letter-spacing:.02em;line-height:1.4;color:#ffd34d;text-align:right;white-space:nowrap;
+    max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  .gp-of.aberta .gp-nome{-webkit-line-clamp:unset}
+  .gp-det{padding:0 0 15px}
+  .gp-bolha{background:#202c33;color:#e9edef;border-radius:10px;border-top-left-radius:2px;padding:9px 11px;font-size:14px;
+    line-height:1.42;margin-bottom:8px}
+  .gp-bolha .gp-quem{font-size:12.5px;font-weight:700;color:#53bdeb;margin-bottom:3px}
+  .gp-bolha .wa-link{text-decoration:none;color:#8696a0}
+  .gp-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .gp-recado{padding:2px 0 8px}
+  .gp-recado + .gp-of{border-top:0}
+  .gp-acoes .gp-bt{flex:1 1 auto;padding:0 13px}
+  .gp-acoes .gp-bt.forte{flex:1 1 100%}
+  .gp-visto{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);padding:7px 0}
+  .gp-visto::before,.gp-visto::after{content:'';flex:1;height:1px;background:var(--accent);opacity:.55}
+  .gp-cup-ver:focus-visible,.gp-linha:focus-visible,.gp-mais:focus-visible,.gp-bt:focus-visible{outline:2px solid var(--accent-hi);
+    outline-offset:2px;border-radius:8px}
+
+  #viewPromo:not(.rapido) .so-rapido{display:none}
+  #viewPromo.rapido .so-completo,#viewPromo.rapido.esperando .gp-depois{display:none}
+  #viewPromo.rapido .gp-foto:not(:has(.pi-prev:not(.hidden))){display:none}
+  #viewPromo.rapido .gp-pub .pi-hint:not([id]){display:none}
+  #viewPromo.rapido .gp-linkbox{margin-top:0 !important}
+  #viewPromo.rapido .pi-prev{margin-top:8px}
+  #viewPromo.rapido .pi-prev img{max-width:150px}
+  .gp-link{display:flex;gap:8px}
+  .gp-link input{flex:1;min-width:0}
+  .gp-passo{font-size:13.5px;color:var(--muted);line-height:1.45;margin:12px 0 0}
+  .gp-volta,.gp-par{display:inline-flex;align-items:center;min-height:44px;padding:0;background:none;border:0;color:var(--accent-hi);
+    font-size:13.5px;font-weight:600;font-family:inherit;text-decoration:none;cursor:pointer}
+  #gpPostando .gp-volta{margin:-12px 0 0}
+  #gpPostando .gp-par{margin-bottom:-12px}
+  #gpPostando .go{margin-top:14px;text-decoration:none}
+  .gp-fim{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 0 18px}
+  .gp-fim .cv-sec{width:100%;background:transparent}
+  .gp-fim .cv-sec:disabled{opacity:.6;cursor:wait}
+  .gp-volta:focus-visible,.gp-par:focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -375,6 +451,7 @@
     <div class="seg" id="segTela" role="tablist" aria-label="Telas do gerador">
       <button type="button" id="modePromo" class="on" role="tab" aria-selected="true" aria-controls="viewPromo">🔥 Promoção</button>
       <button type="button" id="modeCupom" role="tab" aria-selected="false" aria-controls="viewCupons">🎫 Cupons</button>
+      <button type="button" id="modeGrupos" role="tab" aria-selected="false" aria-controls="viewGrupos">👀 Grupos</button>
     </div>
   </div>
 
@@ -467,8 +544,48 @@
     </div>
   </section>
 
+  <section id="viewGrupos" class="hidden" role="tabpanel" aria-labelledby="modeGrupos">
+    <div class="gp-topo">
+      <div class="gp-abas" role="tablist" aria-label="O que ver dos grupos">
+        <button type="button" role="tab" id="gpAbaOfertas" aria-controls="gpTelaOfertas" aria-selected="true">Ofertas</button>
+        <button type="button" role="tab" id="gpAbaCupons" aria-controls="gpTelaCupons" aria-selected="false">Cupons ativos<span id="gpNCupons"></span></button>
+      </div>
+      <button type="button" class="cp-refresh" id="gpAtualizar" aria-label="Atualizar ofertas e cupons">↻</button>
+    </div>
+    <div class="card hidden" id="gpAgir">
+      <h2 class="cp-h">Acabou e está no seu site</h2>
+      <div class="gp-lista" id="gpAgirLista" aria-live="polite"></div>
+    </div>
+    <div class="card" id="gpTelaOfertas" role="tabpanel" aria-labelledby="gpAbaOfertas">
+      <h2 class="cp-h">Últimas ofertas dos grupos</h2>
+      <p class="cp-sub">Toque numa oferta para ler a mensagem ou postar.</p>
+      <div class="gp-filtro hidden" id="gpFiltro"><span id="gpFiltroTxt"></span><button type="button" class="gp-bt" id="gpTodas">Ver todas</button></div>
+      <div class="gp-lista" id="gpOfertas" aria-live="polite"></div>
+    </div>
+    <div class="hidden" id="gpTelaCupons" role="tabpanel" aria-labelledby="gpAbaCupons">
+      <div class="card">
+        <h2 class="cp-h">Cupons ativos</h2>
+        <p class="cp-sub">Vistos nas últimas 24 horas, sem aviso de que acabou. Toque no código para ver as ofertas com ele.</p>
+        <div class="gp-lista" id="gpCupons" aria-live="polite"></div>
+      </div>
+      <div class="card hidden" id="gpCartaoMortos">
+        <h2 class="cp-h">Acabaram</h2>
+        <div class="gp-lista" id="gpMortos"></div>
+      </div>
+    </div>
+  </section>
+
   <div id="viewPromo" role="tabpanel" aria-labelledby="modePromo">
+  <div class="card so-rapido" id="gpPostando">
+    <button type="button" class="gp-volta" data-gp-voltar>Voltar para os grupos</button>
+    <h2 class="cp-h" id="gpPostNome"></h2>
+    <p class="cp-sub" id="gpPostInfo"></p>
+    <a class="go" id="gpAbrir" target="_blank" rel="noopener noreferrer"></a>
+    <p class="gp-passo">Confira o preço lá, copie o seu link de afiliado e cole aqui embaixo.</p>
+    <a class="gp-par" id="gpParecidos" target="_blank" rel="noopener noreferrer">Procurar parecidos</a>
+  </div>
   <div class="card">
+    <div class="so-completo">
     <span class="label">Print da oferta</span>
     <button type="button" class="drop" id="drop">
       <span class="ic" aria-hidden="true">🖼️</span>
@@ -477,10 +594,12 @@
     </button>
     <input type="file" id="file" accept="image/*" multiple hidden>
     <div class="thumbs" id="thumbs"></div>
+    </div>
 
-    <div style="margin-top:14px">
+    <div class="gp-linkbox" style="margin-top:14px">
       <span class="label">Seu link de afiliado</span>
-      <input type="url" id="link" inputmode="url" placeholder="https://meli.la/...">
+      <div class="gp-link"><input type="url" id="link" inputmode="url" placeholder="https://meli.la/..."><button type="button" class="gp-bt forte so-rapido" id="gpColar">Colar</button></div>
+      <div class="error hidden" id="gpLinkErr" role="alert">Esse é o link do grupo, não o seu. Abra o produto no Mercado Livre e copie o seu link de afiliado.</div>
       <p class="pi-hint" id="adImgStatus" style="margin-top:6px"></p>
     </div>
 
@@ -490,20 +609,20 @@
         <input type="text" id="cupom" placeholder="Código · ex.: AMOCUPOM" autocapitalize="characters" autocomplete="off" spellcheck="false">
         <input type="text" id="cupomPct" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="% OFF" autocomplete="off" spellcheck="false">
       </div>
-      <p class="pi-hint" id="cupomDica" style="margin-top:6px" aria-live="polite">Dois cupons? Escreva A ou B (vale qualquer um) ou A + B (usa os dois). A mensagem leva os dois; no site vai o primeiro.</p>
-      <div class="saved-wrap">
+      <p class="pi-hint so-completo" id="cupomDica" style="margin-top:6px" aria-live="polite">Dois cupons? Escreva A ou B (vale qualquer um) ou A + B (usa os dois). A mensagem leva os dois; no site vai o primeiro.</p>
+      <div class="saved-wrap so-completo">
         <button type="button" class="mini-link" id="btnSaveCupom">salvar este cupom</button>
         <div class="chips" id="cupomChips" aria-label="Cupons salvos"></div>
       </div>
     </div>
 
-    <div style="margin-top:12px">
+    <div class="so-completo" style="margin-top:12px">
       <span class="label">Restam em estoque (opcional)</span>
       <input type="text" id="estoque" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="ex.: 2" autocomplete="off" spellcheck="false" style="max-width:120px">
       <p class="pi-hint" style="margin-top:6px">Só preenche quando o anúncio mostrar. Em branco, a mensagem não fala de estoque.</p>
     </div>
 
-    <div class="opt-row">
+    <div class="opt-row so-completo">
       <div>
         <span class="label">Mostrar total do desconto?</span>
         <div class="seg seg-sm" id="segDesc" role="tablist" aria-label="Mostrar total do desconto">
@@ -513,22 +632,22 @@
       </div>
     </div>
 
-    <div style="margin-top:12px">
+    <div class="so-completo" style="margin-top:12px">
       <span class="label">Observações (opcional)</span>
       <textarea id="notes" placeholder="Ex.: é pré-venda · preço certo é 55,99 · cupom TECH100 mín. R$ 79"></textarea>
     </div>
 
-    <label class="toggle">
+    <label class="toggle so-completo">
       <input type="checkbox" id="rich">
       <span class="switch" aria-hidden="true"></span>
       <span class="t">Usar *negrito* e ~riscado~ do WhatsApp</span>
     </label>
   </div>
 
-  <div class="card">
+  <div class="card gp-foto gp-depois">
     <span class="label">Imagem do post (opcional · sai com o selinho do mago)</span>
-    <div class="pi-src" id="piSrc"></div>
-    <p class="pi-hint">Toque num print pra recortar a foto do produto, ou escolha outra imagem da galeria.</p>
+    <div class="pi-src so-completo" id="piSrc"></div>
+    <p class="pi-hint so-completo">Toque num print pra recortar a foto do produto, ou escolha outra imagem da galeria.</p>
     <input type="file" id="piFile" accept="image/*" hidden>
     <div class="pi-prev hidden" id="piPrev">
       <img id="piImg" alt="Imagem do post com selinho Deck Certo">
@@ -540,11 +659,11 @@
     </div>
   </div>
 
-  <button class="go" id="btnGo"><span id="goIcon">✨</span><span id="goText">Gerar mensagem</span></button>
+  <button class="go so-completo" id="btnGo"><span id="goIcon">✨</span><span id="goText">Gerar mensagem</span></button>
   <div class="error hidden" id="err" role="alert"></div>
   <!-- Produto desta promo + indice das NOSSAS promos (07/10/2026). Fica escondido ate o banco
        responder que tem o SQL do indice (promo_produtos_lista); sem ele, o Gerador segue como antes. -->
-  <div class="card hidden" id="prodBox" style="margin-top:14px">
+  <div class="card hidden gp-depois" id="prodBox" style="margin-top:14px">
     <div class="prod-head">
       <label class="label" for="prodNome">Produto</label>
       <span class="prod-selo hidden" id="prodSelo"></span>
@@ -582,7 +701,7 @@
   </div>
 
   <!-- Publicar no promo.deckcerto.com -->
-  <div class="card" style="margin-top:14px">
+  <div class="card gp-depois gp-pub" style="margin-top:14px">
     <span class="label">🧙‍♂️ Publicar no site · promo.deckcerto.com</span>
     <div style="margin-top:6px">
       <span class="label">Título do produto</span>
@@ -652,8 +771,13 @@
     <div class="pub-ok hidden" id="pubOk"></div>
   </div>
 
+  <div class="gp-fim so-rapido gp-depois">
+    <button type="button" class="cv-sec" id="gpMensagem">Fazer a mensagem do grupo</button>
+    <button type="button" class="gp-volta" data-gp-voltar>Voltar para os grupos</button>
+  </div>
+
   <!-- Minhas promos no site -->
-  <div class="card">
+  <div class="card so-completo">
     <details id="mpBox">
       <summary class="label">📋 Minhas promos no site · <span id="mpCount">abrir</span></summary>
       <div id="mpList" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>
@@ -796,18 +920,20 @@ ensureKey();
 // foi usado (24/09/2026): virou a gestão dos cupons no ar. Só existe um modo de
 // geração agora, "promo"; itens antigos do histórico com mode "cupom" continuam
 // mostrando a etiqueta "cupom" (renderHistory).
+const TELAS = { promo: ["modePromo", "viewPromo"], cupons: ["modeCupom", "viewCupons"], grupos: ["modeGrupos", "viewGrupos"] };
 function setTela(t) {
-  const cupons = t === "cupons";
-  $("modePromo").classList.toggle("on", !cupons);
-  $("modeCupom").classList.toggle("on", cupons);
-  $("modePromo").setAttribute("aria-selected", String(!cupons));
-  $("modeCupom").setAttribute("aria-selected", String(cupons));
-  $("viewPromo").classList.toggle("hidden", cupons);
-  $("viewCupons").classList.toggle("hidden", !cupons);
-  if (cupons) loadCupons();
+  Object.keys(TELAS).forEach((k) => {
+    const [aba, tela] = TELAS[k];
+    $(aba).classList.toggle("on", k === t);
+    $(aba).setAttribute("aria-selected", String(k === t));
+    $(tela).classList.toggle("hidden", k !== t);
+  });
+  if (t === "cupons") loadCupons();
+  if (t === "grupos") { gpSairRapido(); gpAbrir(); } else gpFechar();
 }
-$("modePromo").addEventListener("click", () => setTela("promo"));
+$("modePromo").addEventListener("click", () => { gpSairRapido(); setTela("promo"); });
 $("modeCupom").addEventListener("click", () => setTela("cupons"));
+$("modeGrupos").addEventListener("click", () => setTela("grupos"));
 
 // ── Toggles Sim/Não (nome da loja · total do desconto) ───────
 function initSeg(id) {
@@ -1192,7 +1318,8 @@ function onLinkChange() {
     colAutoNovaOferta(); // antes do prodReset: a sincronização dele já vale pra promo nova
     prodReset(); // indice: produto da oferta anterior sai junto
   }
-  autoAdImage();
+  if (GP.post && !gpLinkChegou(link)) return;
+  autoAdImage().then(gpTituloReserva);
 }
 let linkTimer = null;
 $("link").addEventListener("input", () => { clearTimeout(linkTimer); linkTimer = setTimeout(onLinkChange, 700); });
@@ -2258,6 +2385,7 @@ async function publicar() {
     escolherSet("", "");
     colAutoZerar(); // coleção automática e escolha do dono zeram junto com o resto
     prodDepoisDePublicar(vinc.produto_id || null);
+    gpPostou();
     loadMinhasPromos(true);
   } catch (e) {
     pubError(e.message || "Algo falhou ao publicar. Tente de novo.");
@@ -4702,13 +4830,14 @@ function cpDevolverAosSalvos(tirados) {
 
 function cpDepois() {
   loadCupons();
+  if (GP.relogio) gpCarregar();
   if (typeof loadMinhasPromos === "function") loadMinhasPromos(true);
 }
 
 function cpDesarmar(btn, g) {
   clearTimeout(btn._revert);
   btn.dataset.confirm = ""; btn.classList.remove("armed");
-  btn.textContent = "Esgotou";
+  btn.textContent = btn.dataset.rotulo || "Esgotou";
   btn.setAttribute("aria-label", "Cupom " + g.codigo + " esgotou: marcar " + nPromos(g.promos.length) + " como esgotadas");
 }
 
@@ -4737,7 +4866,7 @@ async function cpEsgotou(g, btn) {
   if (btn._busy) return;
   if (btn.dataset.confirm !== "1") {
     btn.dataset.confirm = "1"; btn.classList.add("armed"); btn._armadoEm = Date.now();
-    btn.textContent = "Esgotar " + g.promos.length + "?";
+    btn.textContent = (btn.dataset.armado || "Esgotar") + " " + g.promos.length + "?";
     btn.setAttribute("aria-label", "Toque de novo pra marcar " + nPromos(g.promos.length) + " com " + g.codigo + " como esgotadas");
     btn._revert = setTimeout(() => cpDesarmar(btn, g), 3000);
     return;
@@ -5238,6 +5367,401 @@ $("cvNovo").addEventListener("click", () => {
   cvSemErro();
   $("cvCodigo").focus();
 });
+
+const GP_HORAS = 24, GP_VISTO = "dc_grupos_visto", GP_POR_VEZ = 30;
+const GP_VOLTOU = /\bvolt(ou|aram)\b|\bde volta\b|reativ/i, GP_FOLGA = 30 * 6e4;
+const GP = { linhas: null, noAr: [], mortos: new Set(), cupom: "", abertas: new Set(), seq: 0, relogio: 0, carregado: 0,
+  vistoAntes: 0, limite: GP_POR_VEZ, post: null, notas: "", volta: null, agora: () => Date.now() };
+
+const gpEl = (tag, cls, txt) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt !== undefined && txt !== null) e.textContent = txt;
+  return e;
+};
+const gpBotao = (cls, txt, acao) => { const b = gpEl("button", cls, txt); b.type = "button"; b.addEventListener("click", acao); return b; };
+const gpReais = (v) => "R$ " + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const gpPlural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
+function gpHa(t) {
+  const min = Math.floor((GP.agora() - t) / 6e4);
+  if (min < 1) return "agora";
+  if (min < 60) return "há " + min + " min";
+  return "há " + Math.floor(min / 60) + " h";
+}
+const gpLinkBom = (u) => (/^https:\/\/([a-z0-9-]+\.)*(meli\.la|boaoferta\.me|mercadolivre\.com(\.br)?|amzn\.to|amazon\.com\.br|shopee\.com\.br|magazineluiza\.com\.br|magazinevoce\.com\.br|maga\.lu)\/\S+$/i.test(u || "") ? u : "");
+const gpOnde = (loja) => ({ Amazon: "na Amazon", Shopee: "na Shopee", Magalu: "na Magalu" })[loja] || "no Mercado Livre";
+const gpLoja = (l) => (l.loja && l.loja !== "Mercado Livre" ? l.loja : "");
+function gpNomes(grupos) {
+  const g = [...grupos];
+  if (g.length <= 2) return g.join(" e ");
+  return g.slice(0, 2).join(", ") + " e mais " + (g.length - 2);
+}
+
+async function gpBuscar(token) {
+  const desde = new Date(GP.agora() - GP_HORAS * 36e5).toISOString();
+  const res = await fetch(SUPA + "/rest/v1/grupo_ofertas?select=id,grupo,enviada_em,texto,produto,preco,preco_de,cupons,expirados,beneficio,loja,link" +
+    "&enviada_em=gte." + encodeURIComponent(desde) + "&order=enviada_em.desc&limit=600",
+    { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + token }, cache: "no-store" });
+  if (!res.ok) { const e = new Error("grupos " + res.status); e.status = res.status; throw e; }
+  return res.json();
+}
+
+const GP_COMUNS = new Set(("pokemon tcg cartas carta cards card portugues ingles copag original lacrado lacrada loja oficial " +
+  "mercado livre com para suas sua kit the and").split(" "));
+function gpPalavras(s) {
+  return new Set(semAcento(s).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !GP_COMUNS.has(w)));
+}
+function gpParecidas(a, b) {
+  const menor = Math.min(a.size, b.size);
+  if (!menor) return false;
+  let iguais = 0;
+  a.forEach((w) => { if (b.has(w)) iguais++; });
+  return iguais / menor >= 0.6;
+}
+function gpJuntar(linhas) {
+  const ofertas = [];
+  linhas.forEach((l) => {
+    if (!l.preco || !l.produto) return;
+    const pal = gpPalavras(l.produto), t = Date.parse(l.enviada_em);
+    const o = ofertas.find((x) => Math.abs(x.preco - l.preco) <= x.preco * 0.01 && gpParecidas(x.palavras, pal));
+    if (!o) {
+      ofertas.push({ id: String(l.id), nome: l.produto, preco: l.preco, palavras: pal, ultima: t, grupos: new Set([l.grupo]),
+        cupons: new Set(l.cupons || []), loja: gpLoja(l), preco_de: l.preco_de || null, link: gpLinkBom(l.link), msgs: [l] });
+      return;
+    }
+    o.grupos.add(l.grupo);
+    (l.cupons || []).forEach((c) => o.cupons.add(c));
+    if (!o.link) o.link = gpLinkBom(l.link);
+    if (!o.preco_de && l.preco_de > o.preco) o.preco_de = l.preco_de;
+    if (!o.msgs.some((m) => m.grupo === l.grupo)) o.msgs.push(l);
+  });
+  return ofertas;
+}
+function gpJuntarCupons(linhas, ofertas) {
+  const m = new Map();
+  const pegar = (c, l) => {
+    let g = m.get(c);
+    if (!g) { g = { codigo: c, grupos: new Set(), ultima: 0, voltou: 0, beneficio: "", loja: gpLoja(l), avisos: [] }; m.set(c, g); }
+    return g;
+  };
+  linhas.forEach((l) => (l.cupons || []).forEach((c) => {
+    const t = Date.parse(l.enviada_em), g = pegar(c, l);
+    g.grupos.add(l.grupo);
+    if (t > g.ultima) g.ultima = t;
+    if (t > g.voltou && GP_VOLTOU.test(l.texto || "")) g.voltou = t;
+    if (!g.beneficio && l.beneficio) g.beneficio = l.beneficio;
+  }));
+  const minhas = new Map(GP.noAr.map((g) => [g.codigo, g.promos]));
+  linhas.forEach((l) => (l.expirados || []).forEach((c) => {
+    if (m.has(c) || minhas.has(c)) pegar(c, l).avisos.push({ grupo: l.grupo, t: Date.parse(l.enviada_em) });
+  }));
+  m.forEach((g) => {
+    const aviso = g.avisos.reduce((a, x) => Math.max(a, x.t), 0);
+    g.acabou = aviso && g.voltou < aviso && g.ultima < aviso + GP_FOLGA ? aviso : 0;
+    g.promos = minhas.get(g.codigo) || [];
+    g.ofertas = ofertas.filter((o) => o.cupons.has(g.codigo)).length;
+  });
+  return [...m.values()].sort((a, b) => Math.max(b.ultima, b.acabou) - Math.max(a.ultima, a.acabou));
+}
+
+async function gpCopiar(codigo, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(codigo); ok = true; }
+  catch {
+    const ta = document.createElement("textarea");
+    ta.value = codigo; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch {}
+    document.body.removeChild(ta);
+  }
+  const antes = btn.dataset.txt || (btn.dataset.txt = btn.textContent);
+  btn.textContent = ok ? "Copiado" : "Não copiou";
+  clearTimeout(btn._volta);
+  btn._volta = setTimeout(() => (btn.textContent = antes), 1600);
+}
+function gpBuscaMl(nome) {
+  const limpo = semAcento(nome).split(/[!,;|]/)[0].replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 9).join("-");
+  return "https://lista.mercadolivre.com.br/" + encodeURIComponent(limpo);
+}
+
+function gpAviso(box, texto, botao, acao) {
+  box.textContent = "";
+  const d = gpEl("div", "cp-msg", texto);
+  if (botao) d.appendChild(gpBotao("go", botao, acao));
+  box.appendChild(d);
+}
+
+function gpVerCupom(c) {
+  GP.cupom = c.codigo; GP.limite = GP_POR_VEZ;
+  gpDesenhar(); gpAba("ofertas");
+  $("gpTelaOfertas").scrollIntoView({ block: "nearest" });
+}
+function gpLinhaCupom(c) {
+  const it = gpEl("div", "gp-cup" + (c.acabou ? " acabou" : "")), ver = gpBotao("gp-cup-ver", null, () => gpVerCupom(c));
+  ver.appendChild(gpEl("div", "gp-cod", c.codigo));
+  it.appendChild(ver);
+  if (c.acabou) {
+    ver.appendChild(gpEl("div", "gp-meta", "Acabou, segundo " + gpNomes(new Set(c.avisos.map((a) => a.grupo))) + ", " + gpHa(c.acabou)));
+    if (!c.promos.length) return it;
+    ver.appendChild(gpEl("div", "gp-meta forte", gpPlural(c.promos.length, "promo sua", "promos suas") + " no site com ele"));
+    const tirar = gpBotao("cp-btn", null, () => cpEsgotou(c, tirar));
+    tirar.dataset.rotulo = "Tirar do site"; tirar.dataset.armado = "Tirar";
+    cpDesarmar(tirar, c);
+    it.appendChild(tirar);
+    return it;
+  }
+  const partes = [c.loja, c.beneficio].filter(Boolean);
+  partes.push((c.ofertas ? gpPlural(c.ofertas, "oferta", "ofertas") + " em " : "em ") + gpPlural(c.grupos.size, "grupo", "grupos"));
+  partes.push(gpHa(c.ultima));
+  ver.appendChild(gpEl("div", "gp-meta", partes.join(", ")));
+  const copiar = gpBotao("gp-bt", "Copiar", () => gpCopiar(c.codigo, copiar));
+  copiar.setAttribute("aria-label", "Copiar o cupom " + c.codigo);
+  it.appendChild(copiar);
+  return it;
+}
+function gpDesenharCupons(cupons) {
+  const por = (id, lista) => { $(id).textContent = ""; lista.forEach((c) => $(id).appendChild(gpLinhaCupom(c))); return lista.length; };
+  const ativos = por("gpCupons", cupons.filter((c) => !c.acabou));
+  $("gpNCupons").textContent = ativos || "";
+  if (!ativos) gpAviso($("gpCupons"), "Nenhum cupom valendo apareceu nas últimas 24 horas.");
+  $("gpAgir").classList.toggle("hidden", !por("gpAgirLista", cupons.filter((c) => c.acabou && c.promos.length)));
+  $("gpCartaoMortos").classList.toggle("hidden", !por("gpMortos", cupons.filter((c) => c.acabou && !c.promos.length)));
+}
+function gpAba(qual) {
+  [["ofertas", "gpAbaOfertas", "gpTelaOfertas"], ["cupons", "gpAbaCupons", "gpTelaCupons"]].forEach(([nome, aba, tela]) => {
+    $(aba).setAttribute("aria-selected", String(nome === qual));
+    $(tela).classList.toggle("hidden", nome !== qual);
+  });
+}
+
+function gpBolha(m) {
+  const b = gpEl("div", "gp-bolha");
+  b.appendChild(gpEl("div", "gp-quem", m.grupo + ", " + gpHa(Date.parse(m.enviada_em))));
+  String(m.texto || "").trim().split("\n").forEach((linha) => {
+    const l = gpEl("div", "wa-line");
+    if (linha.trim()) renderInline(linha, l);
+    b.appendChild(l);
+  });
+  return b;
+}
+function gpDetalhe(o) {
+  const det = gpEl("div", "gp-det");
+  o.msgs.forEach((m) => det.appendChild(gpBolha(m)));
+  const ac = gpEl("div", "gp-acoes");
+  const cup = [...o.cupons].find((c) => !GP.mortos.has(c));
+  if (cup) { const b = gpBotao("gp-bt", "Copiar cupom", () => gpCopiar(cup, b)); ac.appendChild(b); }
+  const ver = gpEl("a", "gp-bt", (o.link ? "Ver " : "Procurar ") + gpOnde(o.link ? o.loja : ""));
+  ver.href = o.link || gpBuscaMl(o.nome); ver.target = "_blank"; ver.rel = "noopener noreferrer";
+  ac.appendChild(ver);
+  ac.appendChild(gpBotao("gp-bt forte", "Postar esse", () => gpPostar(o)));
+  det.appendChild(ac);
+  return det;
+}
+function gpDesenharOfertas(ofertas) {
+  const box = $("gpOfertas");
+  box.textContent = "";
+  $("gpFiltro").classList.toggle("hidden", !GP.cupom);
+  if (GP.cupom) {
+    const s = $("gpFiltroTxt"); s.textContent = "Só com ";
+    s.appendChild(gpEl("b", "", GP.cupom));
+  }
+  const lista = GP.cupom ? ofertas.filter((o) => o.cupons.has(GP.cupom)) : ofertas;
+  if (GP.cupom) {
+    const avulsas = GP.linhas.filter((l) => (l.expirados || []).includes(GP.cupom) || (!l.produto && (l.cupons || []).includes(GP.cupom))).slice(0, 2);
+    if (avulsas.length) {
+      const r = gpEl("div", "gp-recado");
+      avulsas.forEach((m) => r.appendChild(gpBolha(m)));
+      box.appendChild(r);
+    }
+    if (!lista.length) return;
+  }
+  if (!lista.length) { gpAviso(box, "Nenhuma oferta chegou nas últimas 24 horas."); return; }
+  let marcou = false;
+  const feitas = gpFeitas();
+  lista.slice(0, GP.limite).forEach((o, i) => {
+    if (!GP.cupom && !marcou && GP.vistoAntes && o.ultima <= GP.vistoAntes) {
+      marcou = true;
+      if (i > 0) box.appendChild(gpEl("div", "gp-visto", "Daqui para baixo você já viu"));
+    }
+    const it = gpEl("div", "gp-of");
+    const aberta = GP.abertas.has(o.id);
+    it.classList.toggle("aberta", aberta);
+    const lin = gpBotao("gp-linha", null, () => {
+      if (GP.abertas.has(o.id)) GP.abertas.delete(o.id); else GP.abertas.add(o.id);
+      const abriu = GP.abertas.has(o.id);
+      it.classList.toggle("aberta", abriu);
+      lin.setAttribute("aria-expanded", String(abriu));
+      const d = it.querySelector(".gp-det");
+      if (d) d.remove();
+      if (abriu) it.appendChild(gpDetalhe(o));
+    });
+    lin.setAttribute("aria-expanded", String(aberta));
+    lin.appendChild(gpEl("div", "gp-nome", o.nome));
+    lin.appendChild(gpEl("div", "gp-preco", gpReais(o.preco)));
+    lin.appendChild(gpEl("div", "gp-meta", gpNomes(o.grupos) + ", " + gpHa(o.ultima) + (o.loja ? ", " + o.loja : "") +
+      (feitas.some((f) => Math.abs(f.preco - o.preco) <= o.preco * 0.01 && gpParecidas(gpPalavras(f.nome), o.palavras)) ? ", você já postou" : "")));
+    const cups = [...o.cupons];
+    lin.appendChild(gpEl("div", "gp-cp" + (cups.length && cups.every((c) => GP.mortos.has(c)) ? " acabou" : ""), cups.join(" ou ")));
+    it.appendChild(lin);
+    if (aberta) it.appendChild(gpDetalhe(o));
+    box.appendChild(it);
+  });
+  if (lista.length > GP.limite) {
+    box.appendChild(gpBotao("gp-mais", "Ver mais ofertas", () => { GP.limite += GP_POR_VEZ; gpDesenhar(); }));
+  }
+}
+function gpDesenhar() {
+  const ofertas = gpJuntar(GP.linhas || []);
+  const cupons = gpJuntarCupons(GP.linhas || [], ofertas);
+  GP.mortos = new Set(cupons.filter((c) => c.acabou).map((c) => c.codigo));
+  if (GP.cupom && !cupons.some((c) => c.codigo === GP.cupom)) GP.cupom = "";
+  gpDesenharCupons(cupons);
+  gpDesenharOfertas(ofertas);
+}
+
+async function gpCarregar() {
+  const seq = ++GP.seq;
+  const token = await supaToken();
+  if (seq !== GP.seq) return;
+  const nasDuas = (...a) => ["gpOfertas", "gpCupons"].forEach((id) => gpAviso($(id), ...a));
+  if (!token) { nasDuas("Entre com a conta do site para ver os grupos.", "Entrar", () => openLogin(gpCarregar)); return; }
+  if (!GP.linhas) nasDuas("Carregando...");
+  $("gpAtualizar").disabled = true;
+  try {
+    const linhas = await gpBuscar(token);
+    const avisaram = Array.isArray(linhas) && linhas.some((l) => (l.expirados || []).length);
+    const noAr = avisaram ? cpAgrupar(await cpBuscarAtivas(token).catch(() => [])) : [];
+    if (seq !== GP.seq) return;
+    GP.linhas = Array.isArray(linhas) ? linhas : [];
+    GP.noAr = noAr; GP.carregado = Date.now();
+    gpDesenhar();
+    const maisNova = GP.linhas.reduce((a, l) => Math.max(a, Date.parse(l.enviada_em) || 0), 0);
+    try { if (maisNova) localStorage.setItem(GP_VISTO, String(maisNova)); } catch {}
+  } catch (e) {
+    if (seq !== GP.seq) return;
+    if (e.status === 401) { setSess(null); gpCarregar(); return; }
+    if (!GP.linhas) nasDuas("Não deu para carregar os grupos.", "Tentar de novo", gpCarregar);
+  } finally {
+    if (seq === GP.seq) $("gpAtualizar").disabled = false;
+  }
+}
+const gpLendo = () => scrollY > 240 || GP.abertas.size > 0 || !!document.querySelector("#viewGrupos .cp-btn.armed, #viewGrupos .cp-btn:disabled");
+function gpLerVisto() { try { GP.vistoAntes = Number(localStorage.getItem(GP_VISTO)) || 0; } catch { GP.vistoAntes = 0; } }
+function gpAbrir() {
+  if (GP.relogio) return;
+  GP.relogio = setInterval(() => { if (!document.hidden && !gpLendo()) gpCarregar(); }, 60000);
+  const volta = GP.volta;
+  GP.volta = null;
+  if (volta !== null && GP.linhas) { gpDesenhar(); scrollTo(0, volta); return; }
+  gpLerVisto(); GP.abertas.clear(); GP.cupom = ""; GP.limite = GP_POR_VEZ;
+  gpCarregar();
+}
+function gpFechar() { clearInterval(GP.relogio); GP.relogio = 0; }
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !GP.relogio) return;
+  const velha = Date.now() - GP.carregado > 10 * 6e4;
+  if (velha) gpLerVisto();
+  if (velha || !gpLendo()) gpCarregar();
+});
+$("gpAtualizar").addEventListener("click", gpCarregar);
+$("gpTodas").addEventListener("click", () => { GP.cupom = ""; gpDesenhar(); });
+$("gpAbaOfertas").addEventListener("click", () => gpAba("ofertas"));
+$("gpAbaCupons").addEventListener("click", () => gpAba("cupons"));
+
+const GP_POST = "dc_grupos_postando", GP_POSTADAS = "dc_grupos_postadas";
+const gpLer = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+const gpGravar = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const gpFeitas = () => (gpLer(GP_POSTADAS) || []).filter((f) => Date.now() - f.em < 3 * 864e5);
+const gpCampo = (v) => Number(v).toFixed(2).replace(".", ",");
+const gpJogo = (t) => (/\bmagic\b|\bmtg\b/i.test(t) ? "magic" : /one ?piece/i.test(t) ? "onepiece" : /yu-?gi-?oh/i.test(t) ? "yugioh"
+  : /lorcana/i.test(t) ? "lorcana" : "pokemon");
+
+function gpPostar(o) {
+  const cupom = [...o.cupons].find((c) => !GP.mortos.has(c)) || "";
+  const regra = /^(\d{1,2})% OFF/.exec((o.msgs.find((m) => m.beneficio) || {}).beneficio || "");
+  const morto = cupom ? "" : [...o.cupons][0] || "";
+  GP.post = { nome: o.nome, preco: o.preco, preco_de: o.preco_de, cupom, morto, pct: cupom && regra ? regra[1] : "", link: o.link, loja: o.loja,
+    quem: gpNomes(o.grupos), visto: o.ultima, jogo: gpJogo(o.nome + " " + o.msgs[0].texto), desde: Date.now() };
+  GP.volta = scrollY;
+  gpGravar(GP_POST, GP.post);
+  gpRapido();
+}
+function gpRapido() {
+  const p = GP.post;
+  setTela("promo");
+  $("viewPromo").classList.add("rapido", "esperando");
+  $("gpPostNome").textContent = p.nome;
+  $("gpPostInfo").textContent = p.morto ? gpReais(p.preco) + " era com o cupom " + p.morto + ", que acabou. Preencha o preço que estiver valendo agora."
+    : gpReais(p.preco) + (p.cupom ? " com o cupom " + p.cupom : "") + ". Visto em " + p.quem + ", " + gpHa(p.visto) + ".";
+  $("gpAbrir").href = p.link || gpBuscaMl(p.nome);
+  $("gpAbrir").textContent = (p.link ? "Abrir " : "Procurar ") + gpOnde(p.link ? p.loja : "");
+  $("gpParecidos").href = gpBuscaMl(p.nome);
+  $("gpParecidos").classList.toggle("hidden", !p.link);
+  $("link").value = ""; lastOfferLink = ""; $("adImgStatus").textContent = ""; $("gpLinkErr").classList.add("hidden");
+  images = []; renderThumbs();
+  postImage = null; lastRawPost = null; renderPostImage();
+  $("notes").value = ""; GP.notas = "";
+  $("pane").classList.add("hidden"); hideError();
+  $("pubErr").classList.add("hidden"); $("pubOk").classList.add("hidden");
+  $("cupom").value = p.cupom; $("cupomPct").value = p.pct; cupomDica();
+  if ($("pubCat").value !== p.jogo) { $("pubCat").value = p.jogo; $("pubCat").dispatchEvent(new Event("change")); }
+  scrollTo(0, 0);
+}
+function gpLinkChegou(link) {
+  const p = GP.post, limpo = (u) => u.trim().split(/[?#]/)[0].replace(/\/+$/, "");
+  const doGrupo = !!p.link && limpo(link) === limpo(p.link);
+  $("gpLinkErr").classList.toggle("hidden", !doGrupo);
+  $("viewPromo").classList.toggle("esperando", doGrupo);
+  if (doGrupo) { lastOfferLink = ""; return false; }
+  if (!p.morto && !$("pubPor").value.trim()) $("pubPor").value = gpCampo(p.preco);
+  if (!p.morto && !$("pubDe").value.trim() && p.preco_de > p.preco) $("pubDe").value = gpCampo(p.preco_de);
+  $("pubPor").dispatchEvent(new Event("input"));
+  return true;
+}
+function gpTituloReserva() {
+  if (!GP.post || $("viewPromo").classList.contains("esperando") || $("pubTitulo").value.trim()) return;
+  $("pubTitulo").value = limparTitulo(GP.post.nome); tituloAuto = true; prodDoTitulo();
+}
+function gpPostou() {
+  if (!GP.post) return;
+  gpGravar(GP_POSTADAS, gpFeitas().concat({ nome: GP.post.nome, preco: GP.post.preco, em: Date.now() }));
+  gpGravar(GP_POST, null);
+}
+function gpSairRapido() {
+  if (!GP.post) return;
+  if (GP.notas && $("notes").value === GP.notas) $("notes").value = "";
+  GP.post = null; GP.notas = ""; gpGravar(GP_POST, null);
+  $("viewPromo").classList.remove("rapido", "esperando");
+}
+$("gpColar").addEventListener("click", async () => {
+  let t = "";
+  try { t = await navigator.clipboard.readText(); } catch {}
+  const m = /https?:\/\/\S+/.exec(t);
+  if (!m) { $("adImgStatus").textContent = "Não achei um link copiado. Toque no campo e cole."; $("link").focus(); return; }
+  $("link").value = m[0];
+  onLinkChange();
+  if (!$("viewPromo").classList.contains("esperando")) $("link").closest(".card").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("gpMensagem").addEventListener("click", async () => {
+  const b = $("gpMensagem"), n = $("notes"), de = $("pubDe").value.trim();
+  if (!images.length && (!n.value.trim() || n.value === GP.notas)) {
+    GP.notas = "Produto: " + ($("pubTitulo").value.trim() || GP.post.nome) + ". Preço final" + ($("cupom").value.trim() ? " já com o cupom" : "") +
+      ": R$ " + $("pubPor").value.trim() + "." + (de ? " Antes custava R$ " + de + "." : "");
+    n.value = GP.notas;
+  }
+  b.disabled = true; b.textContent = "Escrevendo...";
+  try { await generate(); } finally { b.disabled = false; b.textContent = "Fazer a mensagem do grupo"; }
+  ($("err").classList.contains("hidden") ? $("pane") : $("err")).scrollIntoView({ behavior: "smooth", block: "center" });
+});
+document.querySelectorAll("[data-gp-voltar]").forEach((b) => b.addEventListener("click", () => setTela("grupos")));
+{
+  const p = gpLer(GP_POST);
+  if (p && p.nome && Date.now() - p.desde < 2 * 36e5) { GP.post = p; gpRapido(); }
+  else if (p) gpGravar(GP_POST, null);
+}
+const gpPeloAviso = () => { if (location.hash === "#grupos") { window.history.replaceState(null, "", location.pathname); setTela("grupos"); } };
+addEventListener("hashchange", gpPeloAviso);
+gpPeloAviso();
 
 // ── PWA ──────────────────────────────────────────────────────
 if ("serviceWorker" in navigator) {
