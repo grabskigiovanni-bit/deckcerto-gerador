@@ -5399,8 +5399,8 @@ function gpNomes(grupos) {
 
 async function gpBuscar(token) {
   const desde = new Date(GP.agora() - GP_HORAS * 36e5).toISOString();
-  const res = await fetch(SUPA + "/rest/v1/grupo_ofertas?select=id,grupo,enviada_em,texto,produto,preco,preco_de,cupons,expirados,beneficio,loja,link" +
-    "&enviada_em=gte." + encodeURIComponent(desde) + "&order=enviada_em.desc&limit=600",
+  const res = await fetch(SUPA + "/rest/v1/grupo_ofertas?select=id,grupo,enviada_em,texto,produto,preco,preco_de,cupons,expirados,beneficio,loja,link,so_cupom" +
+    "&enviada_em=gte." + encodeURIComponent(desde) + "&order=enviada_em.desc&limit=1000",
     { headers: { apikey: SUPA_KEY, Authorization: "Bearer " + token }, cache: "no-store" });
   if (!res.ok) { const e = new Error("grupos " + res.status); e.status = res.status; throw e; }
   return res.json();
@@ -5611,12 +5611,12 @@ function gpDesenharOfertas(ofertas) {
   }
 }
 function gpDesenhar() {
-  const ofertas = gpJuntar(GP.linhas || []);
-  const cupons = gpJuntarCupons(GP.linhas || [], ofertas);
+  const linhas = GP.linhas || [], todas = gpJuntar(linhas);
+  const cupons = gpJuntarCupons(linhas, todas);
   GP.mortos = new Set(cupons.filter((c) => c.acabou).map((c) => c.codigo));
   if (GP.cupom && !cupons.some((c) => c.codigo === GP.cupom)) GP.cupom = "";
   gpDesenharCupons(cupons);
-  gpDesenharOfertas(ofertas);
+  gpDesenharOfertas(GP.cupom ? todas : gpJuntar(linhas.filter((l) => !l.so_cupom)));
 }
 
 async function gpCarregar() {
