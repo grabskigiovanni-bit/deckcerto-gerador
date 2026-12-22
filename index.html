@@ -411,6 +411,15 @@
   .gp-acoes .gp-bt.forte{flex:1 1 100%}
   .gp-visto{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);padding:7px 0}
   .gp-visto::before,.gp-visto::after{content:'';flex:1;height:1px;background:var(--accent);opacity:.55}
+  .gp-perg{padding:0 0 14px}
+  .gp-perg .gp-diz{font-size:13.5px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+  .gp-perg .gp-diz.erro{color:#ffb4a8}
+  .gp-perg .gp-resp{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .gp-perg .gp-resp .gp-diz{flex:1;min-width:0;font-weight:600}
+  .gp-perg .gp-bt{min-width:76px}
+  .gp-perg .gp-bt.cresce{flex:1}
+  .gp-perg .gp-seu{color:#ffd34d;font-weight:700}
+  .gp-linha.fixa{cursor:default;padding-bottom:6px}
   .gp-cup-ver:focus-visible,.gp-linha:focus-visible,.gp-mais:focus-visible,.gp-bt:focus-visible{outline:2px solid var(--accent-hi);
     outline-offset:2px;border-radius:8px}
 
@@ -556,11 +565,18 @@
       <h2 class="cp-h">Acabou e está no seu site</h2>
       <div class="gp-lista" id="gpAgirLista" aria-live="polite"></div>
     </div>
-    <div class="card" id="gpTelaOfertas" role="tabpanel" aria-labelledby="gpAbaOfertas">
-      <h2 class="cp-h">Últimas ofertas dos grupos</h2>
-      <p class="cp-sub">Toque numa oferta para ler a mensagem ou postar.</p>
-      <div class="gp-filtro hidden" id="gpFiltro"><span id="gpFiltroTxt"></span><button type="button" class="gp-bt" id="gpTodas">Ver todas</button></div>
-      <div class="gp-lista" id="gpOfertas" aria-live="polite"></div>
+    <div id="gpTelaOfertas" role="tabpanel" aria-labelledby="gpAbaOfertas">
+      <div class="card hidden" id="gpCartaoGerar">
+        <h2 class="cp-h">Em mais de um grupo</h2>
+        <p class="cp-sub" id="gpGerarSub"></p>
+        <div class="gp-lista" id="gpGerar" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h2 class="cp-h">Últimas ofertas dos grupos</h2>
+        <p class="cp-sub">Toque numa oferta para ler a mensagem ou postar.</p>
+        <div class="gp-filtro hidden" id="gpFiltro"><span id="gpFiltroTxt"></span><button type="button" class="gp-bt" id="gpTodas">Ver todas</button></div>
+        <div class="gp-lista" id="gpOfertas" aria-live="polite"></div>
+      </div>
     </div>
     <div class="hidden" id="gpTelaCupons" role="tabpanel" aria-labelledby="gpAbaCupons">
       <div class="card">
@@ -581,7 +597,7 @@
     <h2 class="cp-h" id="gpPostNome"></h2>
     <p class="cp-sub" id="gpPostInfo"></p>
     <a class="go" id="gpAbrir" target="_blank" rel="noopener noreferrer"></a>
-    <p class="gp-passo">Confira o preço lá, copie o seu link de afiliado e cole aqui embaixo.</p>
+    <p class="gp-passo" id="gpPasso"></p>
     <a class="gp-par" id="gpParecidos" target="_blank" rel="noopener noreferrer">Procurar parecidos</a>
   </div>
   <div class="card">
@@ -5616,10 +5632,83 @@ function gpDesenhar() {
   GP.mortos = new Set(cupons.filter((c) => c.acabou).map((c) => c.codigo));
   if (GP.cupom && !cupons.some((c) => c.codigo === GP.cupom)) GP.cupom = "";
   gpDesenharCupons(cupons);
+  gpDesenharGerar();
   gpDesenharOfertas(GP.cupom ? todas : gpJuntar(linhas.filter((l) => !l.so_cupom)));
 }
 
+const GP_GERAR_POR_VEZ = 5;
+async function gpRpc(nome, corpo) {
+  const token = await supaToken();
+  if (!token) throw new Error("sem sessão");
+  const res = await fetch(SUPA + "/rest/v1/rpc/" + nome, { method: "POST", cache: "no-store",
+    headers: { apikey: SUPA_KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(corpo || {}) });
+  if (!res.ok) throw new Error(nome + " " + res.status);
+  return res.status === 204 ? null : res.json();
+}
+async function gpBuscarGerar() {
+  clearTimeout(GP.gerarEspera);
+  const seq = GP.gerarSeq = (GP.gerarSeq || 0) + 1;
+  try {
+    const r = await gpRpc("grupo_repetidas_ver");
+    if (seq !== GP.gerarSeq) return;
+    GP.gerar = r && Array.isArray(r.itens) ? r : null;
+  } catch { if (seq !== GP.gerarSeq) return; }
+  gpDesenharGerar();
+  if (GP.relogio && GP.gerar && GP.gerar.itens.some((r) => r.esperando)) GP.gerarEspera = setTimeout(gpBuscarGerar, 3000);
+}
+async function gpResponder(r, sim, btn) {
+  btn.disabled = true;
+  try {
+    await gpRpc("grupo_responder", { p_id: r.id, p_sim: sim });
+    if (sim) { r.esperando = true; r.erro = null; } else GP.gerar.itens = GP.gerar.itens.filter((x) => x !== r);
+    gpDesenharGerar();
+    if (sim) GP.gerarEspera = setTimeout(gpBuscarGerar, 3000);
+  } catch { btn.disabled = false; r.erro = "Não consegui falar com o site. Tente de novo."; gpDesenharGerar(); }
+}
+function gpPostarGerar(r) {
+  gpPostar({ nome: r.nome, preco: r.preco, preco_de: r.preco_de, cupons: new Set(r.cupons), link: gpLinkBom(r.link), loja: gpLoja(r),
+    grupos: new Set(r.grupos), ultima: Date.parse(r.vista_em), msgs: [{ texto: r.nome, beneficio: r.beneficio }], meu: r.meu_link, anuncio: r.anuncio });
+}
+function gpItemGerar(r, pode) {
+  const it = gpEl("div", "gp-of"), lin = gpEl("div", "gp-linha fixa"), pe = gpEl("div", "gp-perg"), resp = gpEl("div", "gp-resp");
+  lin.appendChild(gpEl("div", "gp-nome", r.nome));
+  lin.appendChild(gpEl("div", "gp-preco", gpReais(r.preco)));
+  lin.appendChild(gpEl("div", "gp-meta", gpNomes(r.grupos) + ", " + gpHa(Date.parse(r.vista_em)) + (gpLoja(r) ? ", " + gpLoja(r) : "")));
+  lin.appendChild(gpEl("div", "gp-cp", r.cupons.slice(0, 2).join(" ou ")));
+  it.append(lin, pe);
+  const diz = (txt, cls) => gpEl("div", "gp-diz" + (cls ? " " + cls : ""), txt);
+  const nao = gpBotao("gp-bt", r.meu_link ? "Tirar" : "Não", () => gpResponder(r, false, nao)), postar = () => gpPostarGerar(r);
+  if (r.meu_link) {
+    pe.appendChild(diz(r.meu_link.replace("https://", ""), "gp-seu"));
+    if (r.anuncio) pe.appendChild(diz("No anúncio agora: " + r.anuncio));
+    const copiar = gpBotao("gp-bt", "Copiar", () => gpCopiar(r.meu_link, copiar));
+    copiar.setAttribute("aria-label", "Copiar o seu link");
+    resp.append(nao, copiar, gpBotao("gp-bt forte cresce", "Postar", postar));
+  } else if (r.esperando) {
+    resp.appendChild(diz("Gerando o seu link..."));
+  } else if (!pode || gpLoja(r) || !gpLinkBom(r.link)) {
+    resp.append(diz(""), nao, gpBotao("gp-bt", "Postar na mão", postar));
+  } else {
+    if (r.erro) pe.appendChild(diz(r.erro, "erro"));
+    const sim = gpBotao("gp-bt forte", "Sim", () => gpResponder(r, true, sim));
+    resp.append(diz(r.erro ? "Tentar de novo?" : "Gerar essa?"), nao, sim);
+  }
+  pe.appendChild(resp);
+  return it;
+}
+function gpDesenharGerar() {
+  const g = GP.gerar || { itens: [] }, box = $("gpGerar"), feitas = gpFeitas();
+  const lista = g.itens.filter((r) => !feitas.some((f) => Math.abs(f.preco - r.preco) <= r.preco * 0.01 && gpParecidas(gpPalavras(f.nome), gpPalavras(r.nome))));
+  $("gpCartaoGerar").classList.toggle("hidden", !lista.length || !!GP.cupom);
+  $("gpGerarSub").textContent = g.aviso || "Diga sim e o seu link sai pronto para postar.";
+  box.textContent = "";
+  const n = GP.gerarLimite || GP_GERAR_POR_VEZ;
+  lista.slice(0, n).forEach((r) => box.appendChild(gpItemGerar(r, g.pode)));
+  if (lista.length > n) box.appendChild(gpBotao("gp-mais", "Ver mais " + (lista.length - n), () => { GP.gerarLimite = n + 10; gpDesenharGerar(); }));
+}
+
 async function gpCarregar() {
+  gpBuscarGerar();
   const seq = ++GP.seq;
   const token = await supaToken();
   if (seq !== GP.seq) return;
@@ -5656,7 +5745,7 @@ function gpAbrir() {
   gpLerVisto(); GP.abertas.clear(); GP.cupom = ""; GP.limite = GP_POR_VEZ;
   gpCarregar();
 }
-function gpFechar() { clearInterval(GP.relogio); GP.relogio = 0; }
+function gpFechar() { clearInterval(GP.relogio); clearTimeout(GP.gerarEspera); GP.relogio = 0; }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden || !GP.relogio) return;
   const velha = Date.now() - GP.carregado > 10 * 6e4;
@@ -5681,7 +5770,7 @@ function gpPostar(o) {
   const regra = /^(\d{1,2})% OFF/.exec((o.msgs.find((m) => m.beneficio) || {}).beneficio || "");
   const morto = cupom ? "" : [...o.cupons][0] || "";
   GP.post = { nome: o.nome, preco: o.preco, preco_de: o.preco_de, cupom, morto, pct: cupom && regra ? regra[1] : "", link: o.link, loja: o.loja,
-    quem: gpNomes(o.grupos), visto: o.ultima, jogo: gpJogo(o.nome + " " + o.msgs[0].texto), desde: Date.now() };
+    meu: o.meu || "", anuncio: o.anuncio || "", quem: gpNomes(o.grupos), visto: o.ultima, jogo: gpJogo(o.nome + " " + o.msgs[0].texto), desde: Date.now() };
   GP.volta = scrollY;
   gpGravar(GP_POST, GP.post);
   gpRapido();
@@ -5693,8 +5782,10 @@ function gpRapido() {
   $("gpPostNome").textContent = p.nome;
   $("gpPostInfo").textContent = p.morto ? gpReais(p.preco) + " era com o cupom " + p.morto + ", que acabou. Preencha o preço que estiver valendo agora."
     : gpReais(p.preco) + (p.cupom ? " com o cupom " + p.cupom : "") + ". Visto em " + p.quem + ", " + gpHa(p.visto) + ".";
-  $("gpAbrir").href = p.link || gpBuscaMl(p.nome);
-  $("gpAbrir").textContent = (p.link ? "Abrir " : "Procurar ") + gpOnde(p.link ? p.loja : "");
+  $("gpAbrir").href = p.meu || p.link || gpBuscaMl(p.nome);
+  $("gpAbrir").textContent = (p.meu ? "Conferir " : p.link ? "Abrir " : "Procurar ") + gpOnde(p.link ? p.loja : "");
+  $("gpPasso").textContent = !p.meu ? "Confira o preço lá, copie o seu link de afiliado e cole aqui embaixo."
+    : "O seu link já está aqui embaixo. " + (p.anuncio ? "No anúncio agora: " + p.anuncio : "Confira o preço lá antes de postar.");
   $("gpParecidos").href = gpBuscaMl(p.nome);
   $("gpParecidos").classList.toggle("hidden", !p.link);
   $("link").value = ""; lastOfferLink = ""; $("adImgStatus").textContent = ""; $("gpLinkErr").classList.add("hidden");
@@ -5706,6 +5797,7 @@ function gpRapido() {
   $("cupom").value = p.cupom; $("cupomPct").value = p.pct; cupomDica();
   if ($("pubCat").value !== p.jogo) { $("pubCat").value = p.jogo; $("pubCat").dispatchEvent(new Event("change")); }
   scrollTo(0, 0);
+  if (p.meu) { $("link").value = p.meu; onLinkChange(); }
 }
 function gpLinkChegou(link) {
   const p = GP.post, limpo = (u) => u.trim().split(/[?#]/)[0].replace(/\/+$/, "");
