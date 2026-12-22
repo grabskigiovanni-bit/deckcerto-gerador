@@ -402,6 +402,7 @@
   .gp-det{padding:0 0 15px}
   .gp-bolha{background:#202c33;color:#e9edef;border-radius:10px;border-top-left-radius:2px;padding:9px 11px;font-size:14px;
     line-height:1.42;margin-bottom:8px}
+  .gp-perg .gp-bolha{margin-top:8px}
   .gp-bolha .gp-quem{font-size:12.5px;font-weight:700;color:#53bdeb;margin-bottom:3px}
   .gp-bolha .wa-link{text-decoration:none;color:#8696a0}
   .gp-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -1762,6 +1763,64 @@ function detalheRede(e, body) {
   return " (detalhe: " + ((e && e.message) || "erro de rede") + ", pedido de " + tam + ")";
 }
 
+async function escrever(o, avisa) {
+  const rich = $("rich").checked;
+  const content = (o.imgs || []).map((img) => ({
+    type: "image",
+    source: { type: "base64", media_type: img.media_type, data: img.data },
+  }));
+  content.push({ type: "text", text: buildPrompt(o.link, o.notes, rich, o.avoid || [], o.cupom, o.pct, showLoja(), showDesconto(), o.estoque || "") });
+
+  const body = JSON.stringify({
+    model: "claude-sonnet-4-6",
+    max_tokens: 1000,
+    temperature: 1,
+    messages: [{ role: "user", content }],
+  });
+  const pedir = () => fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": o.key,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body,
+  });
+  let res;
+  try { res = await pedir(); }
+  catch (e1) {
+    // "Failed to fetch": o pedido nao chegou na Claude ou a resposta nao voltou, e o
+    // navegador nao diz o motivo. O Gerador testa a conexao para explicar (29/09).
+    const diag = await diagnosticoRede();
+    if (!diag.tentarDeNovo) throw new Error(diag.msg + detalheRede(e1, body));
+    avisa("A conexão caiu, tentando de novo...");
+    try { res = await pedir(); }
+    catch (e2) { throw new Error(diag.msg + detalheRede(e2, body)); }
+  }
+  if (res.status >= 500) {
+    // 500, 502, 529 (sobrecarga): instabilidade da Claude. Tenta de novo 1 vez.
+    avisa("A Claude está instável, tentando de novo...");
+    await new Promise((z) => setTimeout(z, 2000));
+    res = await pedir().catch(() => res);
+    if (res.status >= 500) throw new Error(msgInstavel(res.status));
+  }
+  let data;
+  try { data = await res.json(); }
+  catch { throw new Error("A Claude devolveu uma resposta que não deu pra ler (erro " + res.status + "). Espere uns minutos e toque em Gerar de novo."); }
+  if (data.error) {
+    throw new Error(res.status === 401 ? "Chave de API inválida. Toque na engrenagem e cole de novo." : data.error.message || "Erro na API.");
+  }
+
+  let text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+  text = text.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/i, "").replace(/^"([\s\S]*)"$/, "$1").trim();
+  text = text.replace(/\s*[—–]\s*/g, ", ").replace(/🎴\s*/g, "");
+  if (!text) throw new Error("A resposta veio vazia. Tente de novo.");
+  if (!text.includes(o.link)) text = text + "\n👉 " + o.link;
+  // trava: código do campo que a Claude esqueceu volta pra mensagem (dois cupons, 07/10/2026)
+  return travaCupons(text, o.cupom, o.pct, rich, o.link);
+}
+
 async function generate() {
   if (loading) return;
   hideError();
@@ -1776,64 +1835,8 @@ async function generate() {
   try {
     const ok = offerKey(link);
     const avoid = history.filter((h) => h.offerKey === ok).slice(0, 3).map((h) => h.text);
-    // cupom lido uma vez: o mesmo vale pro prompt e pra trava depois de gerar
-    const cupomCampo = $("cupom").value.trim(), cupomPct = $("cupomPct").value.trim(), rich = $("rich").checked;
-    const prompt = buildPrompt(link, notes, rich, avoid, cupomCampo, cupomPct, showLoja(), showDesconto(), $("estoque").value.trim());
-    const content = images.map((img) => ({
-      type: "image",
-      source: { type: "base64", media_type: img.media_type, data: img.data },
-    }));
-    content.push({ type: "text", text: prompt });
-
-    const body = JSON.stringify({
-      model: "claude-sonnet-4-6",
-      max_tokens: 1000,
-      temperature: 1,
-      messages: [{ role: "user", content }],
-    });
-    const pedir = () => fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": key,
-        "anthropic-version": "2023-06-01",
-        "anthropic-dangerous-direct-browser-access": "true",
-      },
-      body,
-    });
-    let res;
-    try { res = await pedir(); }
-    catch (e1) {
-      // "Failed to fetch": o pedido nao chegou na Claude ou a resposta nao voltou, e o
-      // navegador nao diz o motivo. O Gerador testa a conexao para explicar (29/09).
-      const diag = await diagnosticoRede();
-      if (!diag.tentarDeNovo) throw new Error(diag.msg + detalheRede(e1, body));
-      $("goText").textContent = "A conexão caiu, tentando de novo...";
-      try { res = await pedir(); }
-      catch (e2) { throw new Error(diag.msg + detalheRede(e2, body)); }
-    }
-    if (res.status >= 500) {
-      // 500, 502, 529 (sobrecarga): instabilidade da Claude. Tenta de novo 1 vez.
-      $("goText").textContent = "A Claude está instável, tentando de novo...";
-      await new Promise((z) => setTimeout(z, 2000));
-      res = await pedir().catch(() => res);
-      if (res.status >= 500) throw new Error(msgInstavel(res.status));
-    }
-    let data;
-    try { data = await res.json(); }
-    catch { throw new Error("A Claude devolveu uma resposta que não deu pra ler (erro " + res.status + "). Espere uns minutos e toque em Gerar de novo."); }
-    if (data.error) {
-      if (res.status === 401) { showError("Chave de API inválida. Toque na engrenagem e cole de novo."); return; }
-      throw new Error(data.error.message || "Erro na API.");
-    }
-
-    let text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
-    text = text.replace(/^```[a-z]*\n?/i, "").replace(/\n?```$/i, "").replace(/^"([\s\S]*)"$/, "$1").trim();
-    text = text.replace(/\s*[—–]\s*/g, ", ").replace(/🎴\s*/g, "");
-    if (!text) throw new Error("A resposta veio vazia. Tente de novo.");
-    if (!text.includes(link)) text = text + "\n👉 " + link;
-    // trava: código do campo que a Claude esqueceu volta pra mensagem (dois cupons, 07/10/2026)
-    text = travaCupons(text, cupomCampo, cupomPct, rich, link);
+    const text = await escrever({ key, link, notes, imgs: images, avoid, cupom: $("cupom").value.trim(), pct: $("cupomPct").value.trim(),
+      estoque: $("estoque").value.trim() }, (t) => { $("goText").textContent = t; });
 
     history.unshift({
       id: Math.random().toString(36).slice(2),
@@ -1848,7 +1851,7 @@ async function generate() {
   } finally { setLoading(false); }
 }
 $("btnGo").addEventListener("click", generate);
-$("btnAgain").addEventListener("click", generate);
+$("btnAgain").addEventListener("click", () => (GP.post ? gpFazerMensagem() : generate()));
 
 // ── Renderização WhatsApp ────────────────────────────────────
 function renderInline(line, parent) {
@@ -1903,11 +1906,13 @@ async function shareItem(item) {
 
 function renderHistory(currentKey) {
   const pane = $("pane"), box = $("bubbles");
-  pane.classList.remove("hidden");
-  $("count").textContent = history.length + (history.length === 1 ? " versão" : " versões");
+  if (GP.post) currentKey = offerKey($("link").value.trim());
+  const lista = GP.post ? history.filter((h) => h.offerKey === currentKey) : history;
+  pane.classList.toggle("hidden", !lista.length);
+  $("count").textContent = lista.length + (lista.length === 1 ? " versão" : " versões");
   box.textContent = "";
 
-  history.forEach((item, idx) => {
+  lista.forEach((item, idx) => {
     const row = document.createElement("div"); row.className = "wa-row";
     const wrap = document.createElement("div"); wrap.className = "wa-wrap";
     const bubble = document.createElement("div"); bubble.className = "wa-bubble";
@@ -5386,7 +5391,7 @@ $("cvNovo").addEventListener("click", () => {
 
 const GP_HORAS = 24, GP_VISTO = "dc_grupos_visto", GP_POR_VEZ = 30;
 const GP_VOLTOU = /\bvolt(ou|aram)\b|\bde volta\b|reativ/i, GP_FOLGA = 30 * 6e4;
-const GP = { linhas: null, noAr: [], mortos: new Set(), cupom: "", abertas: new Set(), seq: 0, relogio: 0, carregado: 0,
+const GP = { linhas: null, noAr: [], mortos: new Set(), escrevendo: new Set(), semMsg: new Map(), cupom: "", abertas: new Set(), seq: 0, relogio: 0, carregado: 0,
   vistoAntes: 0, limite: GP_POR_VEZ, post: null, notas: "", volta: null, agora: () => Date.now() };
 
 const gpEl = (tag, cls, txt) => {
@@ -5552,7 +5557,7 @@ function gpAba(qual) {
 
 function gpBolha(m) {
   const b = gpEl("div", "gp-bolha");
-  b.appendChild(gpEl("div", "gp-quem", m.grupo + ", " + gpHa(Date.parse(m.enviada_em))));
+  if (m.grupo) b.appendChild(gpEl("div", "gp-quem", m.grupo + ", " + gpHa(Date.parse(m.enviada_em))));
   String(m.texto || "").trim().split("\n").forEach((linha) => {
     const l = gpEl("div", "wa-line");
     if (linha.trim()) renderInline(linha, l);
@@ -5665,9 +5670,48 @@ async function gpResponder(r, sim, btn) {
     if (sim) GP.gerarEspera = setTimeout(gpBuscarGerar, 3000);
   } catch { btn.disabled = false; r.erro = "Não consegui falar com o site. Tente de novo."; gpDesenharGerar(); }
 }
+const gpOferta = (r) => ({ id: r.id, nome: r.nome, preco: r.preco, preco_de: r.preco_de, cupons: new Set(r.cupons), link: gpLinkBom(r.link), loja: gpLoja(r),
+  grupos: new Set(r.grupos), ultima: Date.parse(r.vista_em), msgs: [{ texto: r.nome, beneficio: r.beneficio }], meu: r.meu_link, anuncio: r.anuncio });
 function gpPostarGerar(r) {
-  gpPostar({ nome: r.nome, preco: r.preco, preco_de: r.preco_de, cupons: new Set(r.cupons), link: gpLinkBom(r.link), loja: gpLoja(r),
-    grupos: new Set(r.grupos), ultima: Date.parse(r.vista_em), msgs: [{ texto: r.nome, beneficio: r.beneficio }], meu: r.meu_link, anuncio: r.anuncio });
+  gpPostar({ ...gpOferta(r), por: r.meu_link ? gpPrecoCerto(r).por : 0 });
+}
+// "R$ 30,24. Título" ou "R$ 379,90, ou R$ 349 com cupom. Título"
+function gpAnuncio(r) {
+  const m = /^(?:R\$ ([\d.]*\d(?:,\d{2})?)(?:, ou R\$ [\d.,]+ com cupom)?\. )?([\s\S]*)$/.exec(r.anuncio || "");
+  return { preco: parseMoney(m[1]), titulo: m[2].trim() };
+}
+// sem cupom vale o preço do anúncio; com cupom, o final. Não bateu: ele confere antes, e a mensagem não sai sozinha
+function gpPrecoCerto(r) {
+  const p = gpMontar(gpOferta(r)), a = gpAnuncio(r).preco, g = Number(r.preco);
+  if (p.morto) return { motivo: "o cupom " + p.morto + " acabou. Confira o preço." };
+  if (!a) return { motivo: "não consegui ler o preço no anúncio. Confira lá." };
+  if (a < g * 0.7 || a > (p.cupom ? g / 0.6 : g + Math.max(1, g * 0.02))) return { motivo: "nos grupos saiu " + gpReais(g) + (p.cupom ? " com o cupom" : "") + ". Confira o preço." };
+  return { por: p.cupom ? Math.min(a, g) : a, cupom: p.cupom, pct: p.pct };
+}
+const GP_MSGS = "dc_grupos_mensagens";
+const gpMsgs = () => (gpLer(GP_MSGS) || []).filter((m) => Date.now() - m.em < 2 * 864e5);
+const gpMsgDe = (id, link) => gpMsgs().find((m) => m.id === id && m.link === link) || null;
+const gpNotas = (titulo, por, de, cupom) => "Produto: " + titulo + ". Preço final" + (cupom ? " já com o cupom" : "") + ": R$ " + por + "." + (de ? " Antes custava R$ " + de + "." : "");
+async function gpEscrever(r) {
+  const v = gpPrecoCerto(r), key = getKey();
+  if (!key) { GP.semMsg.set(r.id, "falta a chave da Claude neste aparelho."); return; }
+  GP.escrevendo.add(r.id);
+  try {
+    const por = gpCampo(v.por), tem = (t) => [por, gpReais(v.por).slice(3)].some((c) => t.includes(c.replace(/,00$/, "")));
+    const notas = gpNotas(gpAnuncio(r).titulo || r.nome, por, r.preco_de > v.por ? gpCampo(r.preco_de) : "", v.cupom);
+    let texto = "";
+    for (let i = 0; i < 2 && !tem(texto); i++) {
+      texto = await escrever({ key, link: r.meu_link, notes: notas, cupom: v.cupom, pct: v.pct }, () => {});
+    }
+    if (!tem(texto)) throw new Error("mensagem sem o preço");
+    gpGravar(GP_MSGS, [{ id: r.id, link: r.meu_link, notas, texto, em: Date.now() }, ...gpMsgs()].slice(0, 30));
+  } catch (e) {
+    console.warn(e);
+    GP.semMsg.set(r.id, "a Claude não respondeu direito. Toque em Postar para pedir de novo.");
+  }
+  GP.escrevendo.delete(r.id);
+  gpDesenharGerar();
+  gpMensagemPronta(r.id);
 }
 function gpItemGerar(r, pode) {
   const it = gpEl("div", "gp-of"), lin = gpEl("div", "gp-linha fixa"), pe = gpEl("div", "gp-perg"), resp = gpEl("div", "gp-resp");
@@ -5679,10 +5723,14 @@ function gpItemGerar(r, pode) {
   const diz = (txt, cls) => gpEl("div", "gp-diz" + (cls ? " " + cls : ""), txt);
   const nao = gpBotao("gp-bt", r.meu_link ? "Tirar" : "Não", () => gpResponder(r, false, nao)), postar = () => gpPostarGerar(r);
   if (r.meu_link) {
-    pe.appendChild(diz(r.meu_link.replace("https://", ""), "gp-seu"));
+    const v = gpPrecoCerto(r), m = v.por ? gpMsgDe(r.id, r.meu_link) : null, motivo = v.motivo || GP.semMsg.get(r.id);
+    if (!m) pe.appendChild(diz(r.meu_link.replace("https://", ""), "gp-seu"));
     if (r.anuncio) pe.appendChild(diz("No anúncio agora: " + r.anuncio));
-    const copiar = gpBotao("gp-bt", "Copiar", () => gpCopiar(r.meu_link, copiar));
-    copiar.setAttribute("aria-label", "Copiar o seu link");
+    if (m) pe.appendChild(gpBolha({ texto: m.texto }));
+    else if (motivo) pe.appendChild(diz("Sem mensagem ainda: " + motivo, "erro"));
+    else if (GP.escrevendo.has(r.id)) pe.appendChild(diz("Escrevendo a mensagem..."));
+    const copiar = gpBotao("gp-bt", "Copiar", () => gpCopiar(m ? m.texto : r.meu_link, copiar));
+    copiar.setAttribute("aria-label", m ? "Copiar a mensagem" : "Copiar o seu link");
     resp.append(nao, copiar, gpBotao("gp-bt forte cresce", "Postar", postar));
   } else if (r.esperando) {
     resp.appendChild(diz("Gerando o seu link..."));
@@ -5700,7 +5748,8 @@ function gpDesenharGerar() {
   const g = GP.gerar || { itens: [] }, box = $("gpGerar"), feitas = gpFeitas();
   const lista = g.itens.filter((r) => !feitas.some((f) => Math.abs(f.preco - r.preco) <= r.preco * 0.01 && gpParecidas(gpPalavras(f.nome), gpPalavras(r.nome))));
   $("gpCartaoGerar").classList.toggle("hidden", !lista.length || !!GP.cupom);
-  $("gpGerarSub").textContent = g.aviso || "Diga sim e o seu link sai pronto para postar.";
+  $("gpGerarSub").textContent = g.aviso || "Diga sim: o seu link e a mensagem saem prontos.";
+  if (GP.linhas) lista.forEach((r) => { if (r.meu_link && gpPrecoCerto(r).por && !GP.escrevendo.has(r.id) && !GP.semMsg.has(r.id) && !gpMsgDe(r.id, r.meu_link)) gpEscrever(r); });
   box.textContent = "";
   const n = GP.gerarLimite || GP_GERAR_POR_VEZ;
   lista.slice(0, n).forEach((r) => box.appendChild(gpItemGerar(r, g.pode)));
@@ -5740,7 +5789,7 @@ function gpAbrir() {
   if (GP.relogio) return;
   GP.relogio = setInterval(() => { if (!document.hidden && !gpLendo()) gpCarregar(); }, 60000);
   const volta = GP.volta;
-  GP.volta = null;
+  GP.volta = null; GP.semMsg.clear();
   if (volta !== null && GP.linhas) { gpDesenhar(); scrollTo(0, volta); return; }
   gpLerVisto(); GP.abertas.clear(); GP.cupom = ""; GP.limite = GP_POR_VEZ;
   gpCarregar();
@@ -5748,11 +5797,12 @@ function gpAbrir() {
 function gpFechar() { clearInterval(GP.relogio); clearTimeout(GP.gerarEspera); GP.relogio = 0; }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden || !GP.relogio) return;
+  GP.semMsg.clear();
   const velha = Date.now() - GP.carregado > 10 * 6e4;
   if (velha) gpLerVisto();
   if (velha || !gpLendo()) gpCarregar();
 });
-$("gpAtualizar").addEventListener("click", gpCarregar);
+$("gpAtualizar").addEventListener("click", () => { GP.semMsg.clear(); gpCarregar(); });
 $("gpTodas").addEventListener("click", () => { GP.cupom = ""; gpDesenhar(); });
 $("gpAbaOfertas").addEventListener("click", () => gpAba("ofertas"));
 $("gpAbaCupons").addEventListener("click", () => gpAba("cupons"));
@@ -5765,12 +5815,15 @@ const gpCampo = (v) => Number(v).toFixed(2).replace(".", ",");
 const gpJogo = (t) => (/\bmagic\b|\bmtg\b/i.test(t) ? "magic" : /one ?piece/i.test(t) ? "onepiece" : /yu-?gi-?oh/i.test(t) ? "yugioh"
   : /lorcana/i.test(t) ? "lorcana" : "pokemon");
 
-function gpPostar(o) {
+function gpMontar(o) {
   const cupom = [...o.cupons].find((c) => !GP.mortos.has(c)) || "";
   const regra = /^(\d{1,2})% OFF/.exec((o.msgs.find((m) => m.beneficio) || {}).beneficio || "");
   const morto = cupom ? "" : [...o.cupons][0] || "";
-  GP.post = { nome: o.nome, preco: o.preco, preco_de: o.preco_de, cupom, morto, pct: cupom && regra ? regra[1] : "", link: o.link, loja: o.loja,
+  return { id: o.id || 0, nome: o.nome, preco: o.preco, por: o.por || o.preco, preco_de: o.preco_de, cupom, morto, pct: cupom && regra ? regra[1] : "", link: o.link, loja: o.loja,
     meu: o.meu || "", anuncio: o.anuncio || "", quem: gpNomes(o.grupos), visto: o.ultima, jogo: gpJogo(o.nome + " " + o.msgs[0].texto), desde: Date.now() };
+}
+function gpPostar(o) {
+  GP.post = gpMontar(o);
   GP.volta = scrollY;
   gpGravar(GP_POST, GP.post);
   gpRapido();
@@ -5798,6 +5851,28 @@ function gpRapido() {
   if ($("pubCat").value !== p.jogo) { $("pubCat").value = p.jogo; $("pubCat").dispatchEvent(new Event("change")); }
   scrollTo(0, 0);
   if (p.meu) { $("link").value = p.meu; onLinkChange(); }
+  gpMensagemPronta(p.id);
+}
+function gpMensagemPronta(id) {
+  const p = GP.post;
+  if (!p || p.id !== id) return;
+  const m = p.meu && !p.morto && gpMsgDe(p.id, p.meu);
+  if (!m) { gpBotaoMensagem(GP.escrevendo.has(p.id)); return; }
+  const chave = offerKey(p.meu);
+  history = history.filter((v) => v.text !== m.texto);
+  history.unshift({ id: Math.random().toString(36).slice(2), text: m.texto, mode, offerKey: chave,
+    time: new Date(m.em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
+  $("notes").value = GP.notas = m.notas;
+  $("gpPasso").textContent = $("gpPasso").textContent.replace("O seu link já está", "O seu link e a mensagem já estão");
+  renderHistory(chave);
+  prefillPublish(m.texto);
+  gpBotaoMensagem();
+}
+const gpTemMensagem = () => history.some((v) => v.offerKey === offerKey($("link").value.trim()));
+function gpBotaoMensagem(indo) {
+  const b = $("gpMensagem");
+  b.disabled = !!indo;
+  b.textContent = indo ? "Escrevendo..." : gpTemMensagem() ? "Ver a mensagem do grupo" : "Fazer a mensagem do grupo";
 }
 function gpLinkChegou(link) {
   const p = GP.post, limpo = (u) => u.trim().split(/[?#]/)[0].replace(/\/+$/, "");
@@ -5805,9 +5880,10 @@ function gpLinkChegou(link) {
   $("gpLinkErr").classList.toggle("hidden", !doGrupo);
   $("viewPromo").classList.toggle("esperando", doGrupo);
   if (doGrupo) { lastOfferLink = ""; return false; }
-  if (!p.morto && !$("pubPor").value.trim()) $("pubPor").value = gpCampo(p.preco);
+  if (!p.morto && !$("pubPor").value.trim()) $("pubPor").value = gpCampo(p.por || p.preco);
   if (!p.morto && !$("pubDe").value.trim() && p.preco_de > p.preco) $("pubDe").value = gpCampo(p.preco_de);
   $("pubPor").dispatchEvent(new Event("input"));
+  gpBotaoMensagem(GP.escrevendo.has(p.id));
   return true;
 }
 function gpTituloReserva() {
@@ -5834,16 +5910,19 @@ $("gpColar").addEventListener("click", async () => {
   onLinkChange();
   if (!$("viewPromo").classList.contains("esperando")) $("link").closest(".card").scrollIntoView({ behavior: "smooth", block: "start" });
 });
-$("gpMensagem").addEventListener("click", async () => {
-  const b = $("gpMensagem"), n = $("notes"), de = $("pubDe").value.trim();
+async function gpFazerMensagem() {
+  const n = $("notes");
   if (!images.length && (!n.value.trim() || n.value === GP.notas)) {
-    GP.notas = "Produto: " + ($("pubTitulo").value.trim() || GP.post.nome) + ". Preço final" + ($("cupom").value.trim() ? " já com o cupom" : "") +
-      ": R$ " + $("pubPor").value.trim() + "." + (de ? " Antes custava R$ " + de + "." : "");
-    n.value = GP.notas;
+    n.value = GP.notas = gpNotas($("pubTitulo").value.trim() || GP.post.nome, $("pubPor").value.trim(), $("pubDe").value.trim(), $("cupom").value.trim());
   }
-  b.disabled = true; b.textContent = "Escrevendo...";
-  try { await generate(); } finally { b.disabled = false; b.textContent = "Fazer a mensagem do grupo"; }
+  gpBotaoMensagem(true);
+  try { await generate(); } finally { gpBotaoMensagem(); }
   ($("err").classList.contains("hidden") ? $("pane") : $("err")).scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("gpMensagem").addEventListener("click", () => {
+  if (!gpTemMensagem()) { gpFazerMensagem(); return; }
+  renderHistory(offerKey($("link").value.trim()));
+  $("pane").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 document.querySelectorAll("[data-gp-voltar]").forEach((b) => b.addEventListener("click", () => setTela("grupos")));
 {
